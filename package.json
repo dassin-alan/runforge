@@ -1,0 +1,30 @@
+{
+  "name": "runforge-opencode-deepseek-v4flash",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Deterministic local workflow execution engine with retries, resource locks, compensation, crash recovery and a React console.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -b --pretty false",
+    "test": "vitest run --maxWorkers=1",
+    "build": "tsc -b && vite build",
+    "test:e2e": "playwright test --workers=1",
+    "verify:benchmark": "node scripts/verify-benchmark.mjs",
+    "package:submission": "node scripts/package-submission.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.1.2",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.0.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.2.0",
+    "vitest": "^4.1.12"
+  }
+}
