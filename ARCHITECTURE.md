@@ -89,9 +89,8 @@ operation.
   ticks, queues, metrics, processed command ids). Calling it never mutates the
   log and produces no new events.
 - `recovery.ts` — `simulateCrash` deletes the in-memory runtime while keeping
-  the event log and snapshots; `restoreWorkflow` restores the latest valid
-  snapshot + trailing events, falls back to older snapshots, then to a full
-  replay, and always ends at the exact pre-crash state.
+  the event log and snapshots. `restoreWorkflow` reports the newest valid
+  snapshot and reconstructs state by replaying the entire event log.
 - `transfer.ts` — `exportRunForgeFile` / `importRunForgeFile`; import is
   transactional (a failed import leaves the current workflow untouched).
 

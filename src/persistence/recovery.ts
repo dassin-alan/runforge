@@ -26,10 +26,8 @@ export interface RestoreResult {
 }
 
 /**
- * Restore the latest valid snapshot plus the events after it. If the latest
- * snapshot is corrupt, fall back to an older snapshot; if all snapshots are
- * corrupt, fall back to a full event replay. The restored state is always
- * exactly equal to the pre-crash state (events are the source of truth).
+ * Report the newest valid snapshot for diagnostics. Reconstruct state from
+ * the full event log, including receipts for completed recovery commands.
  */
 export function restoreWorkflow(session: WorkflowSession, commandId?: string) {
   return executeCommand(session, commandId, "restore", (id) => {
@@ -60,6 +58,11 @@ export function restoreWorkflow(session: WorkflowSession, commandId?: string) {
     engine.runtime.snapshotCount = session.snapshots.length;
     session.engine = engine;
     session.crashed = false;
+    // After a crash only the replayed log knows which requests already ran.
+    // Recover memory without recording a second completion for a lost reply.
+    if (engine.processedCommandIds.includes(id)) {
+      return { ...engine.commandResults[id]!, fromCache: true, applied: false };
+    }
     session.engine.metrics.restoreCount += 1;
 
     const result: RestoreResult = {
