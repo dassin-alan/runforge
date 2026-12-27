@@ -40,6 +40,19 @@ export function rebuildCommandResults(
     if (results[payload.commandId]) continue;
     if (e.type === "TICK_ADVANCED") {
       results[payload.commandId] = { ok: true, applied: true, payload: { tick: e.tick } };
+    } else if (e.type === "RECOVERY_COMPLETED") {
+      const p = payloadAsObject(e);
+      results[payload.commandId] = {
+        ok: true,
+        applied: true,
+        payload: {
+          ok: true,
+          applied: true,
+          source: p.source,
+          snapshotEventSequence: p.snapshotEventSequence,
+          crashPointEvents: p.crashPointEvents,
+        },
+      };
     } else if (e.type === "WORKFLOW_STARTED") {
       results[payload.commandId] = {
         ok: true,

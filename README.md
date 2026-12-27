@@ -1,5 +1,7 @@
 # RunForge
 
+[What happens when the recovery reply is lost?](docs/engineering.md) · [CI](https://github.com/dassin-alan/runforge/actions/workflows/ci.yml)
+
 [简体中文](README.zh-CN.md) · [Architecture](ARCHITECTURE.md) · [Limits](EVIDENCE/known-limitations.md)
 
 Step through a workflow one tick at a time. Watch resource locks, retries and compensation change the schedule, then restore a crashed run from its event log.
@@ -19,7 +21,7 @@ npm run dev
 
 1. [Fail a task and inspect the tick at which it becomes eligible for a retry.](docs/retry-recovery.png)
 2. [Make two tasks compete for one resource. Inspect the lock holder and wait queue.](docs/lock-contention.png)
-3. [Interrupt an active run and replay events after the most recent valid snapshot.](docs/crash-recovery.png)
+3. [Interrupt a run and inspect recovery from the event log.](docs/crash-recovery.png)
 
 ~~~mermaid
 flowchart LR
@@ -83,7 +85,7 @@ src/
 ├─ scenarios/     8 challenge scenarios
 ├─ components/    React UI components
 ├─ App.tsx        console wiring
-└─ tests/         99 vitest unit tests + 25 hidden-risk counter-examples
+└─ tests/         Vitest unit tests and recovery counterexamples
 e2e/              22 Playwright tests
 scripts/          verify-benchmark.mjs, package-submission.mjs, run-evidence.mjs
 EVIDENCE/         environment, logs, screenshots, hidden-risk-review
@@ -114,18 +116,15 @@ its `resourceLocks` or **none** (`tryAcquireLocks`). Locks are released on
 
 A snapshot is created automatically every 25 events. The snapshot checksum
 covers the complete recoverable state (runtime, engine, processed command ids,
-event sequence). `restoreWorkflow` restores the latest valid snapshot plus the
-events after it; if the latest snapshot is corrupt it falls back to an older
-snapshot, and if all snapshots are corrupt it falls back to a full event
-replay. The restored state is always identical to the pre-crash state (events
-are the source of truth).
+event sequence). Restore reports the latest valid snapshot, if any.
+The engine reconstructs the runtime from the full event log in all cases.
 
 ## Command idempotency
 
-Every external control operation carries a `commandId`. Processed command ids
-are tracked and replayed/restored, and re-sending the same `commandId` returns
-the cached first result without re-executing, re-writing events, re-advancing
-the clock, or re-releasing locks.
+Use a unique command ID for each request and reuse it on retry. A repeated
+recovery returns the original receipt without adding an event. Recovery IDs
+survive event replay. An import receipt is cached in the current session
+only. See the [delivery experiment](docs/engineering.md).
 
 ## Provenance and licensing
 

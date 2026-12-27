@@ -1,5 +1,7 @@
 # RunForge
 
+[重复恢复、导入与锁竞争实验](docs/engineering.md) · [CI](https://github.com/dassin-alan/runforge/actions/workflows/ci.yml)
+
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Limits](EVIDENCE/known-limitations.md)
 
 逐步推进虚拟时钟，观察任务重试、资源锁与补偿，再从事件记录恢复工作流。
@@ -19,7 +21,7 @@ npm run dev
 
 1. [让任务失败一次，查看退避结束后再次调度的时刻。](docs/retry-recovery.png)
 2. [安排两个任务竞争同一资源，观察持锁者与等待队列。](docs/lock-contention.png)
-3. [在执行途中模拟崩溃，从快照和后续事件恢复。](docs/crash-recovery.png)
+3. [在执行途中模拟崩溃，检查可用快照并回放事件日志。](docs/crash-recovery.png)
 
 ~~~mermaid
 flowchart LR

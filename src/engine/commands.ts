@@ -36,8 +36,10 @@ export function executeCommand(
   }
   const result = fn(id);
   if (result.ok && result.applied) {
-    engine.processedCommandIds.push(id);
-    engine.commandResults[id] = result;
+    // Import and restore can replace the engine while the command runs.
+    const target = session.engine;
+    if (!target.processedCommandIds.includes(id)) target.processedCommandIds.push(id);
+    target.commandResults[id] = result;
   }
   return result;
 }
