@@ -129,3 +129,13 @@ only. See the [delivery experiment](docs/engineering.md).
 ## Provenance and licensing
 
 OpenCode / DeepSeek V4 Flash · Adapted from a deterministic engine benchmark. The original package identifier is retained. No open-source license has been granted for the project code. Dependencies retain their respective licenses.
+
+## Local scheduling bridge
+
+The standalone receipt adapter separates unknown outcomes from known failures. It returns a logical backoff for retryable failures and caps the delay at 64 ticks. This adapter is independent of the browser simulation.
+
+~~~sh
+node bridge/test.cjs
+~~~
+
+[AgentDeck integration](https://github.com/dassin-alan/agentdeck)

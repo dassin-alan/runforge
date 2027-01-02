@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict')
+const adapter=require('./retry.cjs')
+assert.equal(adapter.decide({attempt:1,limit:2,state:'failed'}).action,'retry')
+assert.equal(adapter.decide({attempt:2,limit:2,state:'failed'}).action,'stop')
+assert.equal(adapter.decide({attempt:1,limit:2,state:'unknown'}).action,'reconcile')
+assert.equal(adapter.decide({attempt:1,limit:2,state:'delivered'}).action,'accept')
+assert.throws(()=>adapter.decide({attempt:0,limit:3,state:'failed'}))
